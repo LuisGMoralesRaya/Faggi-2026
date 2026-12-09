@@ -667,7 +667,6 @@
             "col_K3pDC7": {
               "type": "_col",
               "name": "Column",
-              "disabled": true,
               "settings": {
                 "width_unit": "%",
                 "w_xxl": 25,
@@ -733,9 +732,9 @@
                   "type": "menu",
                   "name": "Menu",
                   "settings": {
-                    "block_title": "Information",
+                    "block_title": "Información",
                     "mobile_acc": true,
-                    "menu_handle": "",
+                    "menu_handle": "menu-del-footer",
                     "text_alignment": "left",
                     "title_font_size": 18,
                     "title_font_weight": "font-400",
@@ -743,7 +742,7 @@
                     "link_font_weight": "font-500",
                     "link_text_transform": "capitalize",
                     "gap_bottom": 20,
-                    "color_scheme": "scheme-8f3f414a-36b4-4137-aa8d-ad2be605322c",
+                    "color_scheme": "scheme-a200f3c8-b22b-4979-9687-4bbcfcd74fcf",
                     "mt_xl": 0,
                     "mt_lg": 0,
                     "mt_md": 0,
@@ -859,7 +858,6 @@
             "col_DEUi6j": {
               "type": "_col",
               "name": "Column",
-              "disabled": true,
               "settings": {
                 "width_unit": "%",
                 "w_xxl": 25,
@@ -925,8 +923,8 @@
                   "type": "text",
                   "name": "Text",
                   "settings": {
-                    "text": "<p>Subscribe for our newsletter</p>",
-                    "color": "#1f2937",
+                    "text": "<p>Suscríbete&nbsp;</p>",
+                    "color": "#F669A0",
                     "color_link": "#000000",
                     "color_link_hover": "#000000",
                     "alignment": "left",
@@ -968,7 +966,7 @@
                   "type": "text",
                   "name": "Text",
                   "settings": {
-                    "text": "<p>Join our newsletter for exclusive updates, special offers, and the latest news delivered straight to your inbox!</p>",
+                    "text": "<p>¡Suscríbete a nuestro newsletter y recibe novedades exclusivas, ofertas especiales y las últimas noticias directamente en tu correo electrónico!</p>",
                     "color": "#1f2937",
                     "color_link": "#000000",
                     "color_link_hover": "#000000",
@@ -1217,6 +1215,7 @@
             "col_xw8Fbg": {
               "type": "_col",
               "name": "Column",
+              "disabled": true,
               "settings": {
                 "width_unit": "column",
                 "w_xxl": 50,
@@ -1317,7 +1316,7 @@
       "settings": {
         "container": "container",
         "animate": true,
-        "background_color": "#f6f3f7",
+        "background_color": "",
         "background_image_size": "auto",
         "background_img_size_custom": "38%",
         "background_img_position": "top left"
