@@ -2178,15 +2178,16 @@
       }).join('');
     }
 
-    async addSelectedCharmsToCart() {
+    async addSelectedCharmsToCart(groupId, pieceQuantity) {
       const items = this.getSelectedCharms().filter(function (charm) {
         return !!charm.variantId && Number(charm.quantity) > 0;
       }).map(function (charm) {
         return {
           id: Number(charm.variantId),
-          quantity: Number(charm.quantity),
+          quantity: Number(charm.quantity) * pieceQuantity,
           properties: {
-            '_Pieza personalizada': this.config.productTitle
+            '_Pieza personalizada': this.config.productTitle,
+            '_Grupo': groupId
           }
         };
       }, this);
@@ -2215,9 +2216,29 @@
       }
     }
 
+    // Si la pieza no entra al carrito, se retiran los charms que se agregaron para ella.
+    async removeCharmGroup(groupId) {
+      try {
+        const cart = await (await fetch('/cart.js', { headers: { 'Accept': 'application/json' }, cache: 'no-store' })).json();
+        const lines = cart.items.filter(function (item) {
+          return item.properties && item.properties._Grupo === groupId;
+        });
+        for (const line of lines) {
+          await fetch('/cart/change.js', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({ id: line.key, quantity: 0 })
+          });
+        }
+      } catch (error) {
+        // faggi-cart-guard.js retira los charms sueltos al abrir el carrito.
+      }
+    }
+
     async submitPersonalizedForm() {
       if (this.isSubmitting) return;
 
+      let charmGroupId = "";
       this.isSubmitting = true;
       if (this.addButton) this.addButton.classList.add('loading');
       if (this.confirmButton) this.confirmButton.disabled = true;
@@ -2232,6 +2253,19 @@
             formData.append(input.name, input.files[0], input.files[0].name);
           }
         });
+        // Los charms entran primero: si algo falla, nunca queda la pieza sin su cobro de charms.
+        const pieceQuantity = Math.max(1, Number(formData.get('quantity')) || 1);
+        const charmSpec = this.getSelectedCharms().filter(function (charm) {
+          return !!charm.variantId && Number(charm.quantity) > 0;
+        }).map(function (charm) {
+          return charm.variantId + ':' + charm.quantity;
+        }).join(',');
+        if (charmSpec) {
+          charmGroupId = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+          formData.append('properties[_Grupo]', charmGroupId);
+          formData.append('properties[_Charms]', charmSpec);
+          await this.addSelectedCharmsToCart(charmGroupId, pieceQuantity);
+        }
         const hasSelectedPhotos = this.state.photos.some(function (item) {
           return !!(item && item.file);
         });
@@ -2261,9 +2295,9 @@
           throw new Error(message);
         }
 
-        await this.addSelectedCharmsToCart();
         window.location.href = '/cart';
       } catch (error) {
+        if (charmGroupId) await this.removeCharmGroup(charmGroupId);
         this.openModal();
         this.errorsContainer.innerHTML = '<div class="pp-alert pp-alert--error">' + escapeHtml(error.message || 'No pudimos agregar esta personalización al carrito.') + '</div>';
       } finally {

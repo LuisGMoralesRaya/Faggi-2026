@@ -22,9 +22,12 @@
         <div class="cart_items" id="push_cart_items">
           {% if cart.item_count > 0 %}
             {% for item in cart.items %}
+{%- assign faggi_linked_charm = false -%}{%- if item.properties['_Grupo'] != blank and item.properties['_Pieza personalizada'] != blank -%}{%- assign faggi_linked_charm = true -%}{%- endif -%}
               <div id="{{ item.id }}" class="cart__popup-item box-shadow d-flex align-items-center justify-content-end cart_item{% if forloop.last == false %} mb-10{% endif %}">
                 <div class="cart__popup-remove">
+{% unless faggi_linked_charm %}
                   <a href="{{ routes.cart_change_url }}?line={{ forloop.index }}&quantity=0" data-product-id="{{ item.id }}"><i class="rbb-icon-delete-outline-2"></i></a>
+{% endunless %}
                 </div>
                 <div class="cart__popup-thumb">
                   <img class="cart__image" src="{{ item | image_url: width: 95 }}" width="95" height="{{ 95 | divided_by: item.image.aspect_ratio | round }}" alt="{{ item.title | escape }}" style="height: auto;" />
@@ -47,11 +50,13 @@
                   <span class="shopify-Price-amount amount">{{ item.price | money }}</span>
                 </div>
                 <div class="cart__popup-quantity">
+{% if faggi_linked_charm %}<span class="faggi-linked-qty">x{{ item.quantity }}</span><input type="hidden" name="updates[]" value="{{ item.quantity }}">{% else %}
                   <div class="quantity d-flex align-items-center">
                     <a class="cart__popup-qty cart__popup-qty--minus" href="javascript:void(0);">-</a>
                     <input class="cart__popup-qty--input on_page" type="number" name="updates[]" id="updates_{{ item.key }}" data-price="{{ item.price }}" data-id="{{ item.id }}" data-line="{{ forloop.index }}" step="1" value="{{ item.quantity }}" min="1" max="{% if item.variant.inventory_management == blank or item.variant.inventory_policy == 'continue' %}9999{% else %}{{ item.variant.inventory_quantity }}{% endif %}" pattern="[0-9]*" />
                     <a class="cart__popup-qty cart__popup-qty--plus" href="javascript:void(0);">+</a>
                   </div>
+{% endif %}
                 </div>
                 <div class="cart__popup-total text-right font-800">
                   <span class="shopify-Price-amount amount product-subtotal" data-price="{{ item.price }}">{{ item.line_price | money }}</span>

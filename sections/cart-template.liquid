@@ -18,11 +18,14 @@
               </div>
               <div class="cart__body">
                 {% for item in cart.items %}
+{%- assign faggi_linked_charm = false -%}{%- if item.properties['_Grupo'] != blank and item.properties['_Pieza personalizada'] != blank -%}{%- assign faggi_linked_charm = true -%}{%- endif -%}
                   <div class="row spacing-0 align-items-center line{{ forloop.index }} cart-flex cart_item">
                     <div class="col-md-1 cart__remove-wrapper text-center mb-sm-20">
+{% unless faggi_linked_charm %}
                       <a href="{{ routes.cart_change_url }}?line={{ forloop.index }}&amp;quantity=0" class="cart__remove">
                         <i class="rbb-icon-delete-outline-2" aria-hidden="true"></i>
                       </a>
+{% endunless %}
                     </div>
                     <div class="col-md-5 cart__image-wrapper d-flex align-items-center mb-sm-20">
                       <a href="{{ item.url | within: collections.all }}" class="cart__image-item">
@@ -60,11 +63,13 @@
                       {% endfor %}
                     </div>
                     <div class="col-md-2 cart__update-wrapper mb-sm-20">
+{% if faggi_linked_charm %}<span class="faggi-linked-qty">x{{ item.quantity }}</span><input type="hidden" name="updates[]" value="{{ item.quantity }}">{% else %}
                       <div class="cart__qty">
                         <input type="button" class="js-qty__adjust minus js-qty__adjust--minus" value="-" />
                         <input style="color:#333;" class="cart__qty-input" data-price="{{ item.price }}" data-line="{{ forloop.index }}" type="number" name="updates[]" id="updates_{{ item.key }}" value="{{ item.quantity }}" step="1" min="1" max="{% if item.variant.inventory_management == blank or item.variant.inventory_policy == 'continue' %}99999999{% else %}{{ item.variant.inventory_quantity }}{% endif %}" pattern="[0-9]*">
                         <input type="button" class="js-qty__adjust plus js-qty__adjust--plus" value="+" /> 
                       </div>
+{% endif %}
                     </div>
                     <div class="col-md-2 total price-st">
                       <div class="hidden">{{ 'cart.label.total' | t }}</div>

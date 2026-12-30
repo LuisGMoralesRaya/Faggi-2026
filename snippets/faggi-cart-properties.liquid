@@ -17,6 +17,13 @@
     </span>
   {%- endif -%}
 
+  {%- if item.properties['_Grupo'] != blank and item.properties['_Pieza personalizada'] != blank -%}
+    <span class="cart__meta-property">
+      <strong>Incluido en:</strong>
+      <span>{{ item.properties['_Pieza personalizada'] }}</span>
+    </span>
+  {%- endif -%}
+
   {%- for p in item.properties -%}
     {%- assign property_key = p.first | strip -%}
     {%- assign property_value = p.last -%}
